@@ -1,0 +1,663 @@
+
+openapi: 3.0.0
+info:
+  version: 1.0.0
+  title: micro-service de gestion des commandes
+  description: gerer le panier, ajouter, modifier, supprimer
+servers:
+  - description: SwaggerHub API Auto Mocking
+    url: http://localhost:8083/sn/uasz/v1/order-spi
+
+security:getOrdersByDepartement
+  - BasicAuth: []
+
+paths:
+  /ligne:
+    put:
+      tags:
+        - Ligne
+      summary: Mettre à jour la ligne dans le bd
+      description: Mettre à jour une ligne particulier dans le bd
+      operationId: updateLigneById
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ligne'
+      responses:
+        "200":
+          description: Une chaîne confirmant que la ligne a été mise à jour
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+  /ligne/{ligneId}:
+    get:
+      tags:
+        - Ligne
+      summary: Renvoyer une ligne particulie
+      description: Renvoie une ligne dont l'identifiant est 'ligneId'
+      operationId: getLigneById
+      parameters:
+        - name: ligneId
+          in: path
+          description: L'identifiant de la ligne
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Renvoie un tableau d'objets JSON représentant une ligne spécifié
+          content:
+            application/json; charset=utf-8:
+              schema:
+                $ref: '#/components/schemas/Ligne'
+    delete:
+      tags:
+        - Ligne
+      summary: Supprimer une ligne particulier
+      operationId: deleteLigneById
+      parameters:
+        - in: path
+          name: ligneId
+          required: true
+          schema:
+            type: integer
+          description: L'identifiant de la ligne
+        - in: path
+          name: nomDepart
+          required: true
+          schema:
+            type: string
+          description: L'identifiant de la ligne
+      description: Supprime la ligne spécifié par 'ligneId'.
+      responses:
+        '200':
+          description: Confirmation de chaîne que la ligne spécifié par 'ligneId' a été supprimé.
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+              example: ligne avec l'identifiant {ligneId} supprimé.
+  /status:
+    get:
+      tags:
+        - Status
+      summary: Renvoyer touts les status
+      description: Renvoie touts les status dans le bd
+      operationId: getAllStatus
+      responses:
+        "200":
+          description: Renvoie un tableau d'objets JSON représentant les  status
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Status'
+    post:
+      tags:
+        - Status
+      summary: Ajouter status
+      description: Ajouter un status
+      operationId: createStatus
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Status'
+      responses:
+        '200':
+          description: Chaîne de confirmation du nombre de status
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+              example: 5 status avec l'identifiant 3 ajouté.
+    put:
+      tags:
+        - Status
+      summary: Mettre à jour status particulier dans le bd
+      description: Mettre à jour un status utilisateur particulier dans le bd
+      operationId: updateStatusById
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Status'
+      responses:
+        "200":
+          description: Une chaîne confirmant que le ststus a été mise à jour
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+  /status/{statusId}:
+    get:
+      tags:
+        - Status
+      summary: Renvoyer un status particulie
+      description: Renvoie un status l'identifiant est 'statusId'
+      operationId: getStatusById
+      parameters:
+        - name: statusId
+          in: path
+          description: L'identifiant du status
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Renvoie un tableau d'objets JSON représentant un status spécifié
+          content:
+            application/json; charset=utf-8:
+              schema:
+                $ref: '#/components/schemas/Status'
+    delete:
+      tags:
+        - Status
+      summary: Supprimer un Status particulier
+      operationId: deleteStatusById
+      parameters:
+        - in: path
+          name: statusId
+          required: true
+          schema:
+            type: integer
+          description: L'identifiant du Status
+      description: Supprime le Status spécifié par 'statusId'.
+      responses:
+        '200':
+          description: Confirmation de chaîne que le Status spécifié par 'StatusId' a été supprimé.
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+              example: Status avec l'identifiant {statusId} supprimé.
+  /commandes:
+    get:
+      tags:
+        - Commande
+      summary: Renvoyer l'historique de toutes les commandes
+      description: Renvoie l'historique de toutes les commandes dans le bd
+      operationId: getAllOrders
+      responses:
+        "200":
+          description: Renvoie un tableau d'objets JSON représentant l'historique des commandes
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Commande'
+        "404":
+          description: Aucune commande trouvée dans la base de données
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+                example: Aucune commande trouvée dans la base de données.
+        "500":
+          description: Renvoie une description de l'erreur {err} rencontrée de manière inattendue
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+  /commande:
+    post:
+      tags:
+        - Commande
+      summary: Ajouter une commande pour un utilisateur particulier dans la base de donnée
+      description: Ajouter une commande pour un utilisateur particulier dans la base de donnée
+      operationId: createOrder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Commande'
+      responses:
+        '200':
+          description: Chaîne de confirmation du nombre de produits ajoutés au panier
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+              example: 5 produit(s) avec l'identifiant 3 ajouté au panier.
+    put:
+      tags:
+        - Commande
+      summary: Mettre à jour la commande d'un utilisateur particulier dans le bd
+      description: Mettre à jour la commande d'un utilisateur particulier dans le bd
+      operationId: updateOrderByIdOrder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Commande'
+      responses:
+        "200":
+          description: Une chaîne confirmant que la quantité d'un produit particulier a été mise à jour
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+              example: Quantité (9) de produit avec l'identifiant 3 mis à jour avec succès.
+        "500":
+          description: Renvoie une description de l'erreur {err} rencontrée de manière inattendue
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+  /commande/{nomDepartement}:
+    get:
+      tags:
+        - Commande
+      summary: Renvoyer l'historique des commandes d'un departement particulie
+      description: Renvoie l'historique des commandes d'un departement dont l'identifiant est 'nomDepartement'
+      operationId: getOrderByDepartement
+      parameters:
+        - name: nomDepartement
+          in: path
+          description: L'identifiant du departement
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Renvoie un tableau d'objets JSON représentant l'historique des commandes du departement spécifié
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Commande'
+        "404":
+          description: Aucune commande appartenant au departement spécifié n'a été trouvée dans la base de données
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+                example: Aucune commande appartenant au departement spécifié n'a été trouvée dans la base de données.
+  /commande/{commandeUser}:
+    get:
+      tags:
+        - Commande
+      summary: Renvoyer l'historique des commandes d'un utilisateur particulie
+      description: Renvoie l'historique des commandes de l'utilisateur dont l'identifiant est 'userId'
+      operationId: getOrderByUser
+      parameters:
+        - name: commandeUser
+          in: path
+          description: L'identifiant de l'utilisateur
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Renvoie un tableau d'objets JSON représentant l'historique des commandes de l'utilisateur spécifié
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Commande'
+        "404":
+          description: Aucune commande appartenant au client spécifié n'a été trouvée dans la base de données
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+                example: Aucune commande appartenant au client spécifié n'a été trouvée dans la base de données.
+  /commande/{commandeUfr}:
+    get:
+      tags:
+        - Commande
+      summary: Renvoyer l'historique des commandes d'un utilisateur particulie
+      description: Renvoie l'historique des commandes de l'utilisateur dont l'identifiant est 'userId'
+      operationId: getAllOrderByUfr
+      parameters:
+        - name: commandeUfr
+          in: path
+          description: L'identifiant de l'ufr
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Renvoie un tableau d'objets JSON représentant l'historique des commandes de l'ufr spécifié
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Commande'
+        "404":
+          description: Aucune commande appartenant a l'ufr spécifié n'a été trouvée dans la base de données
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+                example: Aucune commande appartenant a l'ufr spécifié n'a été trouvée dans la base de données.
+  /commande/{commandeId}:
+    get:
+      tags:
+        - Commande
+      summary: Renvoyer l'historique des commandes d'un utilisateur particulie
+      description: Renvoie l'historique des commandes de l'utilisateur dont l'identifiant est 'userId'
+      operationId: getOrderById
+      parameters:
+        - name: commandeId
+          in: path
+          description: L'identifiant de l'utilisateur
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Renvoie un tableau d'objets JSON représentant l'historique des commandes de l'utilisateur spécifié
+          content:
+            application/json; charset=utf-8:
+              schema:
+                $ref: '#/components/schemas/Commande'
+        "404":
+          description: Aucune commande appartenant au client spécifié n'a été trouvée dans la base de données
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+                example: Aucune commande appartenant au client spécifié n'a été trouvée dans la base de données.
+        "500":
+          description: Renvoie une description de l'erreur {err} rencontrée de manière inattendue
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+    delete:
+      tags:
+        - Commande
+      summary: Supprimer un order particulier
+      operationId: deleteOrderById
+      parameters:
+        - in: path
+          name: commandeId
+          required: true
+          schema:
+            type: integer
+          description: L'identifiant du order
+      description: Supprime le panier spécifié par 'panierId'.
+      responses:
+        '200':
+          description: Confirmation de chaîne que le panier spécifié par 'panierId' a été supprimé.
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+              example: Panier avec l'identifiant {panierId} supprimé.
+  /panier/addToExistingCart:
+    post:
+      tags:
+        - Panier
+      summary: augmenter la quantite du produit particulier au panier du client
+      description: Ajoute une quantité définie d'un article particulier au panier du client spécifié
+      operationId: addToExistingCart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddToPanier'
+      responses:
+        "200":
+          description: Chaîne de confirmation du nombre de produits ajoutés au panier
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+              example: 5 produit(s) avec l'identifiant 3 ajoutés au panier.
+  /panier:
+    post:
+      tags:
+        - Panier
+      summary: Ajouter un produit particulier au panier du client
+      description: Ajoute une quantité définie d'un article particulier au panier du client spécifié
+      operationId: addProductTocart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddToPanier'
+      responses:
+        "200":
+          description: Chaîne de confirmation du nombre de produits ajoutés au panier
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+              example: 5 produit(s) avec l'identifiant 3 ajoutés au panier.
+    get:
+      tags:
+        - Panier
+      summary: Renvoyer l'historique des paniers non validees
+      description: Renvoie l'historique panier non valide
+      operationId: getAllCartNoValide
+      responses:
+        "200":
+          description: Renvoie un tableau d'objets JSON représentant l'historique des paniers spécifié
+          content:
+            application/json; charset=utf-8:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Panier'
+  /panier/{sessionToken}:
+    get:
+      tags:
+        - Panier
+      summary: Renvoyer les détails du panier pour un client particulier
+      description: Renvoie un tableau d'objets JSON qui détaillent le contenu du panier du client spécifié par 'sessionToken'
+      operationId: getCartBySessionTokent
+      parameters:
+        - name: sessionToken
+          in: path
+          description: identifiant du panier
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Un objet panier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Panier'
+        "404":
+          description: panier avec sessionToken spécifié introuvable dans la base de données
+    delete:
+      tags:
+        - Panier
+      summary: Supprimer un panier particulier du panier d'identification spécifié
+      description: Supprime un panier
+      operationId: clearCart
+      parameters:
+        - name: sessionToken
+          in: path
+          description: l'id du panier qui doit être supprimé
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Un objet panier
+        "400":
+          description: sesseionToken fourni non valide
+        "404":
+          description: id n'est pas trouver
+    put:
+      tags:
+        - Panier
+      summary: Mettre à jour panier particulier dans le bd
+      description: Mettre à jour une panier utilisateur particulier dans le bd
+      operationId: updatePanierById
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Panier'
+      responses:
+        "200":
+          description: Une chaîne confirmant que la Panier a été mise à jour
+          content:
+            text/html; charset=utf-8:
+              schema:
+                type: string
+  /panier/{produitId}/{sessionToken}:
+    delete:
+      tags:
+        - Panier
+      summary: Supprimer un produit particulier du panier du client spécifié
+      description: Supprime le produit spécifié par 'productId' du panier du client spécifié par 'userId'. Comme il ne s'agit que d'une opération de suppression, si un 'userId' ou 'productId' incorrect est présent, la 'delete' se produit sur un champ vide et une réponse de réussite est renvoyée.
+      operationId: removeLigneFromCart
+      parameters:
+        - name: produitId
+          in: path
+          description: The product Id
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: integer
+        - name: sessionToken
+          in: path
+          description: The product Id
+          required: true
+          style: simple
+          explode: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Confirmation de chaîne que le produit spécifié par 'productId' a été supprimé du panier du client spécifié par 'userId'
+          content:
+            text/html; charset=utf-8:
+              schema:
+                $ref: '#/components/schemas/Panier'
+components:
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic
+  schemas:
+    Commande:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: order description
+        dateCreation:
+          type: string
+        userEmail:
+          type: string
+        panier:
+          $ref: '#/components/schemas/Panier'
+        status:
+          $ref: '#/components/schemas/Status'
+        statusNom:
+          type: string
+          description: nom status
+        departement:
+          type: string
+          description: departement de l'utilisateur qui fait le commande
+        ufrId:
+          type: integer
+          description: identifiant de l'ufr
+        specifique:
+          type: string
+          description: attribut pour les commandes specifique
+    Panier:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: the cart description
+        lignes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ligne'
+        nbrProduit:
+          type: integer
+          description: nombre de produit dans le panier
+        sessionToken:
+          type: string
+          description: session token
+        total:
+          type: number
+          format: 64bit
+          description: la somme total de l'ensemble des produits sur le panier
+    Ligne:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: the cart description
+        prod:
+          type: integer
+          description: id du produit
+        quantite:
+          type: integer
+          description: quantite du produit
+        total:
+          type: number
+          format: 64bit
+          description: la somme total de l'ensemble des produits sur le panier
+        status:
+          $ref: '#/components/schemas/Status'
+        statusNom:
+          type: string
+          description: nom status
+    Status:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: identifiant status
+        nom:
+          type: string
+          description: status du commande
+    AddToPanier:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: identifiant AddToPanier
+        quantite:
+          type: integer
+          description: quantite
+        sessionToken:
+          type: string
+          description: sessionToken
+        produitId:
+          type: integer
+          description: id produit
+        prix:
+          type: number
+          format: 64bit
+          description: prix du produit
+
+
+
+
